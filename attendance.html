@@ -1,0 +1,566 @@
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Attendance System</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  *{box-sizing:border-box}
+  body{font-family:Arial,Helvetica,sans-serif;background:url(https://png.pngtree.com/background/20250107/original/pngtree-blue-background-images-browse-photos-vectors-and-video-picture-image_12914893.jpg )no-repeat; background-size:cover;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{width:360px; background: url(https://png.pngtree.com/background/20250107/original/pngtree-blue-background-images-browse-photos-vectors-and-video-picture-image_12914893.jpg);border-radius:10px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.12);max-width:100%}
+  h2{text-align:center;margin:6px 0 14px}
+  input,select,button{width:100%;padding:10px;margin:8px 0;border-radius:6px;border:1px solid #ccc;font-size:14px}
+  button {font-size: 15px; color: rgb(194, 251, 233); border: 2px solid #0ff; border-radius: 8px; cursor: pointer; position: relative;
+  background: linear-gradient(145deg, #ff0077, #7a00ff); box-shadow: 2px 2px 0 #5a0055, 3px 3px 5px #555; transition: all 0.2s ease-in-out; }
+  button.ghost{background:border-box;color:seagreen}
+  .small{font-size:13px;color:#444;margin-top:6px;text-align:center}
+  .link{color:#1571d1;cursor:pointer;text-decoration:none}
+  .hidden{display:none!important}
+  label{cursor:pointer}
+  .input-wrapper{position:relative;width:100%}
+  .input-wrapper i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#555}
+  .input-wrapper input{padding-left:32px}
+  .password-wrapper{position:relative}
+  .password-wrapper i{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#555}
+  .password-wrapper input{padding-left:32px}
+  .toggle-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:14px;color:#555}
+  #modal{position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);z-index:9999}
+  .modal-box{background:darkslategray;padding:18px;border-radius:10px;min-width:280px;max-width:92%;text-align:center;box-shadow:0 12px 30px #0ff}
+  .modal-box p{margin:8px 0 14px;color:aliceblue}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:6px 8px;border:1px solid #e6e6e6;text-align:left}
+  th{background:#f6f8fa}
+  .flex{display:flex;gap:8px}
+  @media (max-width:420px){.card{padding:14px}}
+  .error-text{color:#b00020;font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="card" id="page-login">
+  <h2>Student Login</h2>
+
+  <div class="input-wrapper">
+    <i class="fa fa-user"></i>
+    <input id="loginName" placeholder="Enter Username (Name)" autocomplete="username" />
+  </div>
+   
+  <div class="password-wrapper">
+    <i class="fa fa-lock"></i>
+    <input id="loginPass" placeholder="Enter Password" type="password" autocomplete="current-password" />
+    <span class="toggle-eye" id="toggleLoginPass">👁</span>
+  </div>
+
+  <button id="btnLogin">Login</button>
+  <div class="small">
+    <span class="link" id="gotoSignup">Create Account</span> &nbsp;|&nbsp;
+    <span class="link" id="gotoForgot">Forgot Password?</span>
+  </div>
+</div>
+
+<!-- Signup -->
+<div class="card hidden" id="page-signup">
+  <h2>Create Account</h2>
+  <input id="suName" placeholder="Full Name (this will be username)" autocomplete="name" />
+  <input id="suMobile" placeholder="Mobile Number (10 digits)" inputmode="numeric" />
+  <input id="suEmail" placeholder="Email ID" type="email" autocomplete="email" />
+  <div class="small">Default password for new accounts: <strong>7205</strong></div>
+  <div id="signupError" class="error-text hidden"></div>
+  <button id="btnSignup">Create My Account</button>
+  <button class="ghost" id="backToLoginFromSignup">Back to Login</button>
+</div>
+
+<!-- Forgot Password -->
+<div class="card hidden" id="page-forgot">
+  <h2>Forgot Password</h2>
+  <input id="fpInput" placeholder="Enter Mobile or Email" />
+  <button id="btnSendOtp">Send OTP</button>
+  <div id="fpOtpSection" class="hidden">
+    <input id="fpOtpInput" placeholder="Enter OTP" />
+    <div class="password-wrapper">
+      <input id="fpNew1" placeholder="New Password" type="password" />
+      <span class="toggle-eye" id="toggleFpNew1">👁</span>
+    </div>
+    <div class="password-wrapper">
+      <input id="fpNew2" placeholder="Confirm New Password" type="password" />
+      <span class="toggle-eye" id="toggleFpNew2">👁</span>
+    </div>
+    <div id="fpError" class="error-text hidden"></div>
+    <button id="btnResetPass">Create New Password</button>
+  </div>
+  <button class="ghost" id="backToLoginFromForgot">Back to Login</button>
+</div>
+
+<!-- Semester selection -->
+<div class="card hidden" id="page-semester">
+  <h2>Choose Semester</h2>
+  <select id="selectSemester">
+    <option value="">-- Select Semester --</option>
+    <option value="1">1st Semester</option>
+    <option value="2">2nd Semester</option>
+    <option value="3">3rd Semester</option>
+    <option value="4">4th Semester</option>
+  </select>
+  <button id="btnOpenAttendance">Proceed</button>
+  <button class="ghost" id="btnLogoutFromSemester">Back </button>
+</div>
+
+<!-- Attendance page -->
+<div class="card hidden" id="page-attendance">
+  <h2 id="attHeader">Attendance</h2>
+  <div style="margin-bottom:10px">
+    <label style="display:block;margin-bottom:6px">Select Date</label>
+    <input id="attDate" type="date" />
+  </div>
+  <div id="subjectsArea" style="margin-bottom:12px"></div>
+  <div class="flex">
+    <button id="btnSubmitAttendance">Submit Attendance</button>
+    <button class="ghost" id="btnCancelAttendance">Cancel</button>
+  </div>
+</div>
+
+<!-- Admin dashboard -->
+<div class="card hidden" id="page-admin">
+  <h2>Admin Dashboard</h2>
+  <div style="margin-bottom:8px">
+    <label style="display:block;margin-bottom:6px">Select Semester</label>
+    <select id="adminSemester">
+      <option value="">-- Select Semester --</option>
+      <option value="1">1st Semester</option>
+      <option value="2">2nd Semester</option>
+      <option value="3">3rd Semester</option>
+      <option value="4">4th Semester</option>
+    </select>
+  </div>
+  <div style="margin-bottom:8px">
+    <label style="display:block;margin-bottom:6px">Select Date</label>
+    <input id="adminDate" type="date" />
+  </div>
+
+  <!-- Removed summary counts as requested; only show list -->
+  <div id="adminList"></div>
+
+  <div style="margin-top:10px" class="flex">
+    <button id="btnDownload">Download Attendance Sheet</button>
+    <button id="btnAdminLogout">Logout</button>
+    <button class="ghost" id="btnBackToLoginFromAdmin">Back to Login</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <p id="modalMsg"></p>
+    <div class="flex" style="justify-content:center">
+      <button id="modalClose" style="min-width:110px;padding:10px 14px;border-radius:6px;background:bottom;border:0;">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'attendance_users_v2';
+const RESET_KEY = 'attendance_reset_date';
+let users = loadUsers();
+let currentUser = null;
+let pendingReset = null;
+let otpValue = null;
+
+const SUBJECTS = {
+  "1": ["Discrete Mathematics","Digital Logic Design","Computer Networks","Programming for problem solving","Database Management System","Communicative English"],
+  "2": ["Object oriented program using java","Software Engineering","Data structure","Computer Organization and Architecture","Theory of Computation","Universal human value and Ethics"],
+  "3": ["Design Analysis and Algorithms","Operating System","Artificial Intelligence & Machine Learning","Internet and Web Technology","Advance computer Architecture","Entrepreneurship Development"],
+  "4": ["Elective 1","Elective 2"]
+};
+
+/* DOM refs */
+const pageLogin=document.getElementById('page-login'),
+      pageSignup=document.getElementById('page-signup'),
+      pageForgot=document.getElementById('page-forgot'),
+      pageSemester=document.getElementById('page-semester'),
+      pageAttendance=document.getElementById('page-attendance'),
+      pageAdmin=document.getElementById('page-admin');
+const modal=document.getElementById('modal'), modalMsg=document.getElementById('modalMsg'), modalClose=document.getElementById('modalClose');
+const signupError=document.getElementById('signupError'), fpError=document.getElementById('fpError');
+
+/* Storage */
+function loadUsers(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw) return [];
+    return JSON.parse(raw) || [];
+  }catch(e){
+    return [];
+  }
+}
+function saveUsers(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(users));
+}
+
+/* Modal */
+let modalOnClose=null;
+function showModal(msg,onClose=null){
+  modalMsg.textContent=msg;
+  modal.style.display='flex';
+  modalOnClose=onClose;
+}
+function closeModal(){
+  modal.style.display='none';
+  if(modalOnClose){
+    const cb=modalOnClose;
+    modalOnClose=null;
+    cb();
+  }
+}
+modalClose.onclick = closeModal;
+modal.addEventListener('click', e => { if(e.target===modal) closeModal(); });
+document.addEventListener('keydown', e => { if(e.key==='Escape' && modal.style.display==='flex') closeModal(); });
+
+/* Navigation */
+function hideAll(){ [pageLogin,pageSignup,pageForgot,pageSemester,pageAttendance,pageAdmin].forEach(p=>p.classList.add('hidden')) }
+function goToLogin(){ hideAll(); pageLogin.classList.remove('hidden'); currentUser=null; }
+function goToSignup(){ hideAll(); pageSignup.classList.remove('hidden'); signupError.classList.add('hidden'); }
+function goToForgot(){ hideAll(); pageForgot.classList.remove('hidden'); document.getElementById('fpOtpSection').classList.add('hidden'); fpError.classList.add('hidden'); }
+function goToSemester(){ hideAll(); pageSemester.classList.remove('hidden'); populateSemesterForUser(); }
+function goToAttendance(){ hideAll(); pageAttendance.classList.remove('hidden'); setDefaultDate(); }
+function goToAdmin(){ hideAll(); pageAdmin.classList.remove('hidden'); /* do not auto-run render to avoid unwanted popups */ }
+
+/* Events */
+document.getElementById('btnLogin').onclick=onLogin;
+document.getElementById('gotoSignup').onclick=goToSignup;
+document.getElementById('gotoForgot').onclick=goToForgot;
+document.getElementById('btnSignup').onclick=onSignup;
+document.getElementById('backToLoginFromSignup').onclick=goToLogin;
+document.getElementById('btnSendOtp').onclick=onSendOtp;
+document.getElementById('btnResetPass').onclick=onResetPass;
+document.getElementById('backToLoginFromForgot').onclick=goToLogin;
+document.getElementById('btnOpenAttendance').onclick=onOpenAttendance;
+document.getElementById('btnLogoutFromSemester').onclick=goToLogin;
+document.getElementById('btnSubmitAttendance').onclick=onSubmitAttendance;
+document.getElementById('btnCancelAttendance').onclick=goToLogin;
+document.getElementById('btnAdminLogout').onclick=goToLogin;
+document.getElementById('btnBackToLoginFromAdmin').onclick=goToLogin;
+document.getElementById('adminDate').onchange = renderAdminSummary;
+document.getElementById('adminSemester').onchange = renderAdminSummary;
+document.getElementById('btnDownload').onclick = downloadAttendance;
+
+/* Password eye toggle helper */
+function addEyeToggle(eyeId,inputId){
+  const eye=document.getElementById(eyeId);
+  const input=document.getElementById(inputId);
+  if(!eye || !input) return;
+  eye.onclick = function(){
+    if(input.type === "password"){ input.type = "text"; eye.textContent = "👁"; }
+    else { input.type = "password"; eye.textContent = "👁"; }
+  };
+}
+addEyeToggle('toggleLoginPass','loginPass');
+addEyeToggle('toggleFpNew1','fpNew1');
+addEyeToggle('toggleFpNew2','fpNew2');
+
+/* Initial */
+checkReset();
+goToLogin();
+
+/* Signup/Login */
+// function onSignup(){
+//   const n=document.getElementById('suName').value.trim(),
+//         m=document.getElementById('suMobile').value.trim(),
+//         e=document.getElementById('suEmail').value.trim();
+//   signupError.classList.add('hidden');
+//   if(!n||!m||!e){ signupError.textContent='Please fill all fields.'; signupError.classList.remove('hidden'); return; }
+//   if(!/^\d{10}$/.test(m)){ signupError.textContent='Mobile must be 10 digits.'; signupError.classList.remove('hidden'); return; }
+//   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){ signupError.textContent='Enter valid email.'; signupError.classList.remove('hidden'); return; }
+//   if(users.some(u=>u.name.toLowerCase()===n.toLowerCase())){ signupError.textContent='User already exists.'; signupError.classList.remove('hidden'); return; }
+//   users.push({name:n,mobile:m,email:e,password:'7205',attendance:[],lastSemester:''});
+//   saveUsers();
+//   showModal('Account created successfully! Default password 7205', goToLogin);
+// }
+
+function onSignup(){
+  const n=document.getElementById('suName').value.trim(),
+        m=document.getElementById('suMobile').value.trim(),
+        e=document.getElementById('suEmail').value.trim(),
+        sem=document.getElementById('suSemester').value;
+  signupError.classList.add('hidden');
+
+  if(!n||!m||!e||!sem){
+    signupError.textContent='Please fill all fields.';
+    signupError.classList.remove('hidden');
+    return;
+  }
+  if(!/^\d{10}$/.test(m)){
+    signupError.textContent='Mobile must be 10 digits.';
+    signupError.classList.remove('hidden');
+    return;
+  }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){
+    signupError.textContent='Enter valid email.';
+    signupError.classList.remove('hidden');
+    return;
+  }
+
+  // ✅ NEW CHECK: same name + same semester not allowed
+  if(users.some(u=>u.name.toLowerCase()===n.toLowerCase() && u.lastSemester===sem)){
+    signupError.textContent='User with same name already exists in this semester.';
+    signupError.classList.remove('hidden');
+    return;
+  }
+
+  users.push({name:n,mobile:m,email:e,password:'7205',attendance:[],lastSemester:sem});
+  saveUsers();
+  showModal('Account created successfully! Default password 7205', goToLogin);
+}
+
+
+function onLogin(){
+  const n=document.getElementById('loginName').value.trim(),
+        p=document.getElementById('loginPass').value;
+  if(!n||!p){ showModal('Enter credentials'); return; }
+  if(n==='Admin' && p==='7205'){ currentUser={name:'Admin',isAdmin:true}; goToAdmin(); return; }
+  const u = users.find(x=>x.name===n && x.password===p);
+  if(!u){ showModal('Invalid login'); return; }
+  currentUser = u;
+  goToSemester();
+}
+
+/* Forgot */
+function onSendOtp(){
+  const inp=document.getElementById('fpInput').value.trim();
+  const u = users.find(x=>x.mobile===inp || x.email.toLowerCase()===inp.toLowerCase());
+  if(!u){ showModal('No account found'); return; }
+  otpValue = String(Math.floor(100000 + Math.random()*900000));
+  pendingReset = u;
+  // Show OTP to admin (in real app, send by SMS/email). For now show via alert so tester can proceed.
+  alert('OTP: '+otpValue);
+  document.getElementById('fpOtpSection').classList.remove('hidden');
+}
+function onResetPass(){
+  const otp=document.getElementById('fpOtpInput').value.trim(),
+        p1=document.getElementById('fpNew1').value,
+        p2=document.getElementById('fpNew2').value;
+  if(!pendingReset){ showModal('Request OTP first'); return; }
+  if(otp!==otpValue){ fpError.textContent='Invalid OTP'; fpError.classList.remove('hidden'); return; }
+  if(p1!==p2){ fpError.textContent='Passwords do not match'; fpError.classList.remove('hidden'); return; }
+  pendingReset.password = p1;
+  saveUsers();
+  pendingReset = null;
+  otpValue = null;
+  showModal('Password reset successful', goToLogin);
+}
+
+/* Attendance */
+function populateSemesterForUser(){ document.getElementById('selectSemester').value = currentUser?.lastSemester || ''; }
+
+function onOpenAttendance(){
+  const sem = document.getElementById('selectSemester').value;
+  if(!sem){ showModal('Choose semester'); return; }
+  // save last semester for current user
+  currentUser.lastSemester = sem;
+  // update users array with change
+  const idx = users.findIndex(u=>u.name===currentUser.name && u.mobile===currentUser.mobile);
+  if(idx>=0){ users[idx].lastSemester = sem; saveUsers(); }
+  const area=document.getElementById('subjectsArea');
+  area.innerHTML = '';
+  (SUBJECTS[sem] || []).forEach(s=>{
+    area.innerHTML += `<div><label><input type="checkbox" name="attSub" value="${s}"> ${s}</label></div>`;
+  });
+  document.getElementById('attHeader').textContent = `Attendance — ${currentUser.name}`;
+  goToAttendance();
+}
+
+function setDefaultDate(){ document.getElementById('attDate').value = todayIso(); }
+function todayIso(){ return new Date().toISOString().slice(0,10); }
+
+/* Enforced rules:
+   - If student checks >1 subject at once -> alert
+   - Max 5 attendance entries per date
+   - 1-hour minimum gap between two submissions on the same date
+   - Each attendance record stores semester and time to enable admin filtering
+*/
+function onSubmitAttendance(){
+  const d = document.getElementById('attDate').value;
+  const checked = [...document.querySelectorAll('input[name="attSub"]:checked')];
+
+  if(!d){
+    showModal('Select date');
+    return;
+  }
+
+  if(checked.length > 1){
+    showModal('Please choose one subject');
+    return;
+  }
+
+  if(checked.length === 0){
+    showModal('Select exactly ONE subject');
+    return;
+  }
+
+  if(!currentUser){
+    showModal('No user logged in');
+    return;
+  }
+
+  currentUser.attendance = currentUser.attendance || [];
+
+  // entries for this date (same user)
+  const todayEntries = currentUser.attendance.filter(a => a.date === d);
+
+  // max 5 entries per day
+  if(todayEntries.length >= 5){
+    showModal('You have already marked 5 subjects for this date');
+    return;
+  }
+
+  // 1-hour gap rule: check last entry's time (if available)
+  /*if(todayEntries.length > 0){
+    const lastEntry = todayEntries[todayEntries.length - 1];
+    const lastTime = lastEntry.time ? new Date(lastEntry.time) : new Date(0);
+    const now = new Date();
+    const diffMinutes = (now - lastTime) / 60000;
+    if(diffMinutes < 60){
+      showModal('one period one attendance choose only Wait for next period marking the next subject');
+      return;
+    }
+  }*/
+
+  // Save attendance with timestamp and semester
+  const subject = checked[0].value;
+  const sem = currentUser.lastSemester || '';
+  currentUser.attendance.push({ date: d, subject: subject, time: new Date().toISOString(), semester: sem });
+
+  // persist update into users array
+  const uidx = users.findIndex(u => u.name===currentUser.name && u.mobile===currentUser.mobile);
+  if(uidx>=0){
+    users[uidx] = currentUser;
+  } else {
+    // if not found by unique key, try to find by name (fallback)
+    const findIdx = users.findIndex(u => u.name===currentUser.name);
+    if(findIdx>=0) users[findIdx] = currentUser;
+  }
+  saveUsers();
+
+  // clear selections
+  document.querySelectorAll('input[name="attSub"]').forEach(cb => cb.checked = false);
+
+  const newCount = todayEntries.length + 1;
+  if(newCount >= 5){
+    showModal('Attendance saved. You have completed 5 subjects for today.', goToLogin);
+  } else {
+    showModal('Attendance saved');
+  }
+}
+
+/* Admin: show list of present students for chosen semester & date.
+   - If date > today => show modal "No attendance available for future dates"
+   - If no attendance for that semester & date => show modal "No attendance found..."
+   - Removed summary counts above download button per request
+*/
+function renderAdminSummary(){
+  const sem = document.getElementById('adminSemester').value;
+  const d = document.getElementById('adminDate').value;
+  const listDiv = document.getElementById('adminList');
+  listDiv.innerHTML = '';
+
+  if(!sem || !d) return;
+
+  // future date check
+  /*const today = todayIso();
+  if(d > today){
+    showModal("No attendance available for future dates");
+    return;
+  }*/
+
+  // collect students of selected semester who have attendance records for that date and semester
+  const rows = [];
+  users.forEach(u=>{
+    // ensure student is in that semester (lastSemester)
+    // Use attendance.semester as authoritative if present, otherwise fall back to user's lastSemester
+    (u.attendance || []).forEach(a=>{
+      const aSem = a.semester || u.lastSemester || '';
+      if(a.date === d && String(aSem) === String(sem)){
+        rows.push({ name: u.name, subject: a.subject });
+      }
+    });
+  });
+
+  if(rows.length === 0){
+    showModal("No attendance found in the selected semester on this date");
+    return;
+  }
+
+  let html = "<table><tr><th>Name</th><th>Subject</th></tr>";
+  rows.forEach(r=>{
+    html += `<tr><td>${r.name}</td><td>${r.subject}</td></tr>`;
+  });
+  html += "</table>";
+  listDiv.innerHTML = html;
+}
+
+/* Download: filter by semester + date only; if no data -> show modal and do not download */
+function downloadAttendance(){
+  const sem = document.getElementById('adminSemester').value;
+  const d = document.getElementById('adminDate').value;
+
+  if(!sem || !d){
+    showModal("Please select semester and date before downloading.");
+    return;
+  }
+
+  // future date check
+/*const today = todayIso();
+   if(d > today){
+     showModal("No attendance available for future dates");
+     return;
+   }*/
+
+  const records = [];
+  users.forEach(u=>{
+    (u.attendance || []).forEach(a=>{
+      const aSem = a.semester || u.lastSemester || '';
+      if(a.date === d && String(aSem) === String(sem)){
+        records.push({ name: u.name, mobile: u.mobile || '', date: a.date, subject: a.subject });
+      }
+    });
+  });
+
+  if(records.length === 0){
+    showModal("No attendance found in the selected semester on this date");
+    return;
+  }
+
+  let csv = "Name,Mobile,Date,Subject\n";
+  records.forEach(r => {
+    // escape quotes
+    const row = [r.name, r.mobile, r.date, r.subject].map(x => `"${String(x).replace(/"/g,'""')}"`).join(",");
+    csv += row + "\n";
+  });
+
+  const blob = new Blob([csv], { type: "text/csv" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `attendance_sem${sem}_${d}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* Auto Reset Attendance every 6 months (keeps original behaviour) */
+function checkReset(){
+  let last = localStorage.getItem(RESET_KEY);
+  let now = new Date();
+  if(!last){ localStorage.setItem(RESET_KEY, now.toISOString()); return; }
+  let lastDate = new Date(last);
+  let diffMonths = (now.getFullYear()-lastDate.getFullYear())*12 + (now.getMonth()-lastDate.getMonth());
+  if(diffMonths >= 6){
+    users.forEach(u => u.attendance = []);
+    saveUsers();
+    localStorage.setItem(RESET_KEY, now.toISOString());
+    alert("Attendance data has been reset after 6 months.");
+  }
+}
+</script>
+</body>
+</html>
